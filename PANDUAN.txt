@@ -1,0 +1,90 @@
+SURVEI LOKASI TOKO v1.1 - PANDUAN SINGKAT
+==========================================
+
+Tanpa AI. Jalankan SurveiLokasiToko.exe (tidak perlu memasang apa pun), atau dari kode:
+klik dua kali JALANKAN.bat (butuh Python 3 terpasang). Butuh koneksi internet saat proses.
+Exe pertama kali dibuka butuh beberapa detik (membongkar isi); berikutnya lebih cepat.
+
+Cache disimpan di %LOCALAPPDATA%\SurveiLokasiToko\cache (folder exe tetap bersih):
+  daftar wilayah, data penduduk, nama jalan (30 hari) & tempat usaha (7 hari).
+  Boleh dihapus kapan saja; akan terisi lagi otomatis (proses pertama sedikit lebih lama).
+"Export Excel": pilih sendiri folder & nama file (folder terakhir diingat), lalu pilih
+  "Buka di Excel" atau "Tampilkan di Folder".
+
+LANGKAH
+-------
+1. Tab "1. Titik Lokasi & Kriteria"
+   - Tempel link Google Maps (maps.app.goo.gl juga bisa) atau koordinat
+     (contoh: -8.2764772, 113.3724889).
+   - Klik "Ambil Koordinat dan Deteksi Wilayah". Otomatis terisi:
+       Koordinat, Alamat, Provinsi > Kab/Kota > Kecamatan > Kelurahan,
+       Kriteria Jalan (traffic, speed, jalur, separator, kelas jalan),
+       Kriteria Penduduk (density kecamatan, market share, type perumahan).
+     Semua isian tetap bisa diubah manual. Type perumahan bisa diganti lewat tombol "ubah".
+   - Pilih Radius (1 / 1,5 / 2 KM) di samping tombol PROSES, lalu klik
+     "PROSES DENSITY + FAKTOR PENDUKUNG".
+     Setelah "Ambil Koordinat", density & faktor langsung dihitung diam-diam di latar belakang.
+     Kalau PROSES diklik setelah memeriksa tab ini ±1-2 menit, hasil keluar dalam beberapa detik;
+     kalau diklik langsung, ±1,5 menit (server nama jalan Esri hanya melayani ±2 permintaan/detik).
+   - "Refresh / Lokasi Baru" (kanan atas) mengosongkan semuanya untuk alamat baru.
+
+2. Tab "2. Density / Kepadatan Penduduk"
+   - 4 zona. Jumlah jalan per zona bervariasi (5-25) mengikuti kepadatan dan radius.
+     Jalan bernama di atas (gang sedapat mungkin diganti nama jalan), gang di bawah.
+   - "Salin Jalan" / "Salin Unit" di kepala tiap zona: salin satu kolom, lalu Ctrl+V di Excel.
+   - Klik sel (nama atau unit), bisa pilih beberapa baris dengan Shift/Ctrl, lalu Ctrl+C.
+   - Klik dua kali untuk mengubah. Baris "+" untuk menambah jalan.
+   - Akses transportasi per zona: MUDAH = market 75%, SULIT = 50%.
+
+3. Tab "3. Faktor / Market Pendukung"
+   - Judul tetap "Radius 500m", pencarian memakai radius 1 KM (Esri + OpenStreetMap).
+   - Kelas Jalan (di atas) terisi otomatis dari data jalan depan toko.
+   - Tiap butir 0-6 nama (terdekat dulu), tidak dipaksa terisi. Klik dua kali butir untuk mengubah.
+   - Aturan: bengkel tradisional = bengkel MOTOR (bukan mobil); bengkel resmi = AHASS/Yamaha/
+     Suzuki/Kawasaki dll; aksesoris = sparepart/variasi motor (bukan helm, knalpot, jok, las, cat);
+     SPBU = Pertamina saja ("SPBU Pertamina 54.651.26 Asrikaton"), bukan pertashop/pertamini;
+     minimarket diberi nama cabang ("Alfamart Bugis Malang"); bank = bank besar (bukan BPR/
+     koperasi/agen/ATM); pemerintahan = kantor desa/kelurahan/kecamatan, polisi, TNI, pajak, dll
+     (bukan halte/balai RW); sekolah = SD, SMP, SMA/SMK, pondok, universitas (bukan TK/bimbel);
+     perkantoran = ekspedisi, kantor pos, leasing, PLN/Telkom, gedung kantor (bukan koperasi/konter).
+   - Nomor SPBU hanya muncul kalau ada di data peta; kalau tidak, ditulis nama tempatnya.
+   - Salin / Export Excel tetap memakai penomoran formulir (VII.II, a., b., ...).
+
+Log proses ada di bawah: klik "Log" untuk membuka/menutup.
+Centang "Salin dengan satuan" kalau ingin salinan berisi teks seperti "89 Unit".
+
+CARA HITUNG
+-----------
+- Density per Kecamatan: jumlah penduduk Dukcapil Kemendagri, periode terbaru di server.
+  Market Share = Density / 39,44.
+- Type perumahan: perumahan terdekat dalam 500 m (Esri).
+    nama mengandung Perumnas -> Perumnas; cluster/residence/regency/dll -> Komersil;
+    perumahan lain -> Subsidi; tidak ada perumahan -> Pemukiman.
+- Kriteria jalan dari data jalan HERE (Kemendagri); kalau tidak ada dalam 80 m dipakai OpenStreetMap:
+    Kelas: FC1-2 Jalan Utama, FC3 Sub Jalan Utama, FC4-5 Jalan Alternatif.
+    Traffic motor & speed = ESTIMASI dari kelas jalan, jumlah lajur, jalan 2 jalur, kepadatan
+      penduduk kecamatan dan kerapatan jaringan jalan 300 m. Bukan hitungan lapangan.
+    Separator: jalan 2 jalur terpisah. Ada celah putar balik <= 100 m -> Ada + U-Turn,
+      tidak ada -> Tidak ada U-Turn. Jalan biasa -> Tidak ada.
+    Jalur: tanpa separator -> Hilir Mudik. Ber-separator, ramai (>= 250 motor) & ada U-Turn
+      -> Hilir Mudik. Selain itu arus di sisi toko menuju pusat kota/kabupaten (alun-alun /
+      balai kota) -> Berangkat, menjauh -> Pulang.
+- Jumlah hunian: SEMUA bangunan dalam radius (OpenStreetMap) + 10%, dimasukkan ke jalan
+  terdekat dan ke zona menurut arah dari toko:
+    Utara 315-45 derajat, Timur 45-135, Selatan 135-225, Barat 225-315.
+  Density per zona minimal 2.000 (market minimal 1.000 walau akses SULIT).
+- Urutan zona mengikuti kepadatan asli, tapi selisih antarzona dibuat wajar:
+  tiap tingkat naik sekitar 300-450 unit, zona terpadat paling tinggi sekitar 1,6x
+  zona terendah (perbandingan asli tidak dipakai supaya zona padat tidak melonjak).
+- Nama jalan: data HERE (Kemendagri) + OpenStreetMap + Esri. Gang tanpa nama yang
+  tersambung ke jalan bernama (sampai 2 sambungan) digabung ke jalan induknya.
+- Kalau jalan bernama masih kurang, radius PENCARIAN NAMA dinaikkan otomatis
+  +250 m (maksimal 2 kali, berhenti kalau tidak membantu). Info di Ringkasan Hasil.
+- Unit tiap jalan dibatasi 0,2x - 2x rata-rata supaya satu jalan tidak menyerap semua.
+- Tiap zona minimal 8 baris; bila jalan bernama kurang, sisanya gang
+  "Gang 1 Jl. Xxx" di bawah. Ganti dengan nama asli dari lapangan bila perlu.
+
+CATATAN
+-------
+- Hasil adalah data peta, bukan survei lapangan. Periksa dan koreksi sebelum dipakai.
+- Kalau server peta sibuk, tunggu beberapa menit lalu klik PROSES lagi.

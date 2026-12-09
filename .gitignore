@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# Data lokal / hasil
+cache/
+hasil/
+*.xlsx
+
+# Build Nuitka & exe (exe dibagikan lewat GitHub Release)
+build/
+Portable/
+*.exe
+
+# Lain-lain
+*.tmp
+.claude/
