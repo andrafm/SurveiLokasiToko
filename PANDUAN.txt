@@ -1,12 +1,12 @@
-SURVEI LOKASI TOKO v1.1 - PANDUAN SINGKAT
+SURVEI LOKASI TOKO v2.0 - PANDUAN SINGKAT
 ==========================================
 
-Tanpa AI. Jalankan SurveiLokasiToko.exe (tidak perlu memasang apa pun), atau dari kode:
-klik dua kali JALANKAN.bat (butuh Python 3 terpasang). Butuh koneksi internet saat proses.
-Exe pertama kali dibuka butuh beberapa detik (membongkar isi); berikutnya lebih cepat.
+Tanpa AI. Jalankan SurveiLokasiToko.exe (tidak perlu memasang apa pun).
+Butuh koneksi internet saat proses.
 
 Cache disimpan di %LOCALAPPDATA%\SurveiLokasiToko\cache (folder exe tetap bersih):
-  daftar wilayah, data penduduk, nama jalan (30 hari) & tempat usaha (7 hari).
+  daftar wilayah, data penduduk, nama jalan & alamat (30 hari),
+  tempat usaha & data OpenStreetMap (7 hari).
   Boleh dihapus kapan saja; akan terisi lagi otomatis (proses pertama sedikit lebih lama).
 "Export Excel": pilih sendiri folder & nama file (folder terakhir diingat), lalu pilih
   "Buka di Excel" atau "Tampilkan di Folder".
@@ -25,7 +25,7 @@ LANGKAH
      "PROSES DENSITY + FAKTOR PENDUKUNG".
      Setelah "Ambil Koordinat", density & faktor langsung dihitung diam-diam di latar belakang.
      Kalau PROSES diklik setelah memeriksa tab ini ±1-2 menit, hasil keluar dalam beberapa detik;
-     kalau diklik langsung, ±1,5 menit (server nama jalan Esri hanya melayani ±2 permintaan/detik).
+     kalau diklik langsung, ±1-2 menit. Lokasi yang pernah diproses: beberapa detik saja (server nama jalan Esri hanya melayani ±2 permintaan/detik).
    - "Refresh / Lokasi Baru" (kanan atas) mengosongkan semuanya untuk alamat baru.
 
 2. Tab "2. Density / Kepadatan Penduduk"

@@ -28,7 +28,7 @@ Density penduduk per zona · faktor & market pendukung · ekspor Excel siap lapo
 | 🏪 **Faktor / market pendukung** | Bengkel, SPBU, minimarket, bank, kantor pemerintahan, sekolah, perkantoran, pabrik, dan gudang dalam radius 500 m. |
 | 🗺️ **Peta lokasi & zona** | Peta gelap dengan lingkaran radius dan pembagian zona. |
 | 📊 **Ekspor Excel & salin cepat** | Ekspor ke .xlsx dengan format formulir, atau salin per bagian lalu tempel di Excel. |
-| ⚡ **Cepat** | Perhitungan berjalan di latar belakang sejak koordinat diambil, dan hasilnya disimpan di cache. |
+| ⚡ **Ringan & cepat** | Ditulis dengan Rust: jendela terbuka seketika dan memori kecil. Perhitungan berjalan di latar belakang sejak koordinat diambil, dan hasilnya disimpan di cache. |
 | 💼 **Portabel** | Satu file .exe, tanpa instalasi dan tanpa Python. |
 
 ---
@@ -43,7 +43,8 @@ Density penduduk per zona · faktor & market pendukung · ekspor Excel siap lapo
 5. Lihat hasilnya di tab **Density** dan **Faktor**, lalu klik **Export Excel**.
 
 > 💡 **Tips:** setelah *Ambil Koordinat*, perhitungan langsung jalan di latar belakang.
-> Kalau Anda memeriksa isian dulu ±1 menit sebelum klik **Proses**, hasil keluar dalam beberapa detik.
+> Kalau Anda memeriksa isian dulu ±1–2 menit sebelum klik **Proses**, hasil keluar dalam beberapa detik.
+> Lokasi yang pernah diproses juga keluar dalam beberapa detik.
 
 ---
 
@@ -97,7 +98,7 @@ Pilih folder dan nama file, lalu langsung **Buka di Excel** atau **Tampilkan di 
 <details>
 <summary><b>Penyimpanan data</b></summary>
 
-- Cache disimpan di `%LOCALAPPDATA%\SurveiLokasiToko\cache` (nama jalan 30 hari, tempat usaha 7 hari).
+- Cache disimpan di `%LOCALAPPDATA%\SurveiLokasiToko\cache` (nama jalan & alamat 30 hari, tempat usaha & data OpenStreetMap 7 hari).
 - Cache boleh dihapus kapan saja; akan terisi lagi otomatis.
 - Folder export terakhir diingat untuk export berikutnya.
 </details>
@@ -122,22 +123,17 @@ Panduan lengkap ada di [PANDUAN.txt](PANDUAN.txt).
 <details>
 <summary>Menjalankan dari kode & build exe</summary>
 
-Butuh Python 3.10+ tanpa library tambahan.
+Butuh [Rust](https://rustup.rs) di Windows.
 
 ```bat
-python app.py
+cd rust
+cargo test
+cargo build --release
 ```
 
-atau klik dua kali `JALANKAN.bat`.
+Hasilnya `rust\target\release\SurveiLokasiToko.exe`. Susunan kode ada di [rust/MAP.md](rust/MAP.md), alasan keputusannya di [rust/DECISIONS.md](rust/DECISIONS.md).
 
-Build exe portabel (Nuitka):
-
-```bat
-pip install nuitka zstandard ordered-set
-tools\build_exe.bat
-```
-
-Hasilnya `Portable\SurveiLokasiToko.exe`.
+Versi lama (Python, v1.1.1) tetap disimpan di `app.py` dan `core/` sebagai acuan hitungan: `python app.py`.
 </details>
 
 ---
