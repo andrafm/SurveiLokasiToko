@@ -1,0 +1,6 @@
+# Kode Python v1.1.1 disimpan sebagai acuan; tidak dihitung di statistik bahasa GitHub
+app.py linguist-vendored
+JALANKAN.bat linguist-vendored
+core/** linguist-vendored
+tools/** linguist-vendored
+rust/alat/** linguist-vendored
