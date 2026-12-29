@@ -546,9 +546,7 @@ class App(tk.Tk):
 
         def kerja():
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": net.UA})
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    data = resp.read()
+                data = net.ambil_bytes(url, timeout=20)
                 self.q.put(("done", lambda d: self._peta_jadi(kunci, d), data))
             except Exception:
                 self.q.put(("done", lambda _d: self._tile_minta.discard(kunci), None))

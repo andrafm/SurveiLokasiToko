@@ -1,6 +1,9 @@
 """HTTP kecil berbasis urllib (tanpa library tambahan) + folder cache portable."""
+import gzip
+import http.client
 import json
 import os
+import ssl
 import socket
 import sys
 import threading
@@ -156,15 +159,113 @@ def cache_write(name, data):
     os.replace(tmp, p)
 
 
+# ---------------------------------------------------------------------------
+# Sambungan dipakai ulang (keep-alive). Sebelumnya tiap permintaan membuka sambungan HTTPS baru
+# dan memuat ulang daftar sertifikat Windows (±50 ms CPU + jabat tangan TLS setiap kali).
+_ctx = None
+_ctx_lock = threading.Lock()
+_idle = {}            # (scheme, host, port) -> [HTTPConnection siap pakai]
+_idle_lock = threading.Lock()
+MAKS_IDLE = 8         # sambungan menganggur per server
+_ALIH = (301, 302, 303, 307, 308)
+
+
+def _konteks():
+    global _ctx
+    with _ctx_lock:
+        if _ctx is None:
+            _ctx = ssl.create_default_context()
+        return _ctx
+
+
+def _ambil_sambungan(kunci, timeout):
+    with _idle_lock:
+        daftar = _idle.get(kunci)
+        if daftar:
+            c = daftar.pop()
+            c.timeout = timeout
+            if c.sock is not None:
+                c.sock.settimeout(timeout)
+            return c, True
+    scheme, host, port = kunci
+    if scheme == "https":
+        return http.client.HTTPSConnection(host, port, timeout=timeout, context=_konteks()), False
+    return http.client.HTTPConnection(host, port, timeout=timeout), False
+
+
+def _kembalikan(kunci, c):
+    with _idle_lock:
+        daftar = _idle.setdefault(kunci, [])
+        if len(daftar) < MAKS_IDLE:
+            daftar.append(c)
+            return
+    c.close()
+
+
+def _satu(method, url, body, headers, timeout):
+    """Satu permintaan tanpa mengikuti pengalihan. Hasil: (status, header, isi)."""
+    u = urllib.parse.urlsplit(url)
+    if u.scheme not in ("http", "https"):
+        raise urllib.error.URLError(f"skema tidak didukung: {u.scheme}")
+    kunci = (u.scheme, u.hostname, u.port or (443 if u.scheme == "https" else 80))
+    path = (u.path or "/") + (f"?{u.query}" if u.query else "")
+    hdr = {"User-Agent": UA, "Accept-Encoding": "gzip", "Connection": "keep-alive", **(headers or {})}
+    while True:
+        c, dipakai_ulang = _ambil_sambungan(kunci, timeout)
+        try:
+            c.request(method, path, body=body, headers=hdr)
+            r = c.getresponse()
+            isi = r.read()
+        except (http.client.RemoteDisconnected, http.client.BadStatusLine, ConnectionResetError,
+                ConnectionAbortedError, BrokenPipeError) as e:
+            c.close()
+            if dipakai_ulang:      # sambungan lama sudah ditutup server: coba sekali dengan yang baru
+                continue
+            raise urllib.error.URLError(e)
+        except socket.timeout:
+            c.close()
+            raise
+        except (OSError, http.client.HTTPException) as e:
+            c.close()
+            raise urllib.error.URLError(e)
+        if r.will_close:
+            c.close()
+        else:
+            _kembalikan(kunci, c)
+        if (r.getheader("Content-Encoding") or "").lower() == "gzip":
+            isi = gzip.decompress(isi)
+        return r.status, r.headers, isi
+
+
+def _minta(method, url, body=None, headers=None, timeout=30):
+    """Permintaan HTTP dengan pengalihan diikuti (seperti urllib). Hasil: (isi bytes, url akhir).
+    Status >= 400 menjadi urllib.error.HTTPError, gangguan jaringan menjadi URLError."""
+    for _ in range(10):
+        status, hdr, isi = _satu(method, url, body, headers, timeout)
+        if status in _ALIH and hdr.get("Location"):
+            url = urllib.parse.urljoin(url, hdr["Location"])
+            if status in (301, 302, 303) and method == "POST":
+                method, body, headers = "GET", None, None
+            continue
+        if status >= 400:
+            raise urllib.error.HTTPError(url, status, http.client.responses.get(status, ""), hdr, None)
+        return isi, url
+    raise urllib.error.URLError("terlalu banyak pengalihan")
+
+
+def ambil_bytes(url, timeout=30):
+    """GET mentah (gambar peta). Kesalahan jaringan/HTTP dilempar apa adanya."""
+    return _minta("GET", url, timeout=timeout)[0]
+
+
 def get(url, params=None, timeout=30, retries=2):
     if params:
         url = url + ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
     last = None
     for i in range(retries + 1):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read().decode("utf-8", "replace"), r.geturl()
+            isi, akhir = _minta("GET", url, timeout=timeout)
+            return isi.decode("utf-8", "replace"), akhir
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             last = e
             time.sleep(1.5 * (i + 1))
@@ -181,6 +282,5 @@ def get_json(url, params=None, timeout=30, retries=2):
 
 def post_form(url, data, timeout=120):
     body = urllib.parse.urlencode(data).encode()
-    req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
+    isi, _ = _minta("POST", url, body, {"Content-Type": "application/x-www-form-urlencoded"}, timeout)
+    return isi.decode("utf-8", "replace")

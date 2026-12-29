@@ -15,3 +15,10 @@ Portable/
 # Lain-lain
 *.tmp
 .claude/
+
+# peta kode graphify
+graphify-out/
+
+# Rust
+rust/target/
+rust/lokal/
